@@ -68,7 +68,12 @@ function shcFold(cx, cy, dx, dy, s) {
   const ready = (im) => im.complete && im.naturalWidth > 0;
   let W = 0, H = 0, dpr = 1, G = 24;
   let head = { x: 0, y: 0, w: 0, h: 0 };
+  const compact = window.matchMedia("(max-width: 800px)");
   const layout = () => {
+    const section = title.closest(".shc-sec");
+    section.classList.toggle("shc-mobile-transformation", compact.matches);
+    if (compact.matches && section.parentElement === stage) root.after(section);
+    if (!compact.matches && section.parentElement !== stage) stage.prepend(section);
     W = stage.clientWidth;
     H = stage.clientHeight;
     dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -80,7 +85,7 @@ function shcFold(cx, cy, dx, dy, s) {
     flap.height = cv.height;
     G = W < 640 ? 18 : 32;
     root.style.setProperty("--shc-g", G + "px");
-    root.style.height = H * 3.2 + "px";
+    root.style.height = H * (compact.matches ? 2 : 3.2) + "px";
     track.style.height = "100%";
     const portrait = W < H * 0.9;
     const ratio = ready(calm) ? calm.naturalHeight / calm.naturalWidth : 0.936;
@@ -94,7 +99,11 @@ function shcFold(cx, cy, dx, dy, s) {
     const bottomGap = 35;
     const contentGap = portrait ? 150 : 36;
     const hwFit = Math.max(80, (H - bottomGap - titleBottom - contentGap) / (ratio + 0.75));
-    const hw = Math.min(W * (portrait ? 0.62 : 0.32), H * 0.43 / ratio, hwFit);
+    let hw = Math.min(W * (portrait ? 0.62 : 0.32), H * 0.43 / ratio, hwFit);
+    if (compact.matches) {
+      const lineBottom = nameTop + fs * 0.95 + 64 + lineRef.current.offsetHeight;
+      hw = Math.min(W * 0.62, Math.max(80, (H - lineBottom - 50) / (ratio + 0.9)));
+    }
     const hh = hw * ratio;
     head = { w: hw, h: hh, x: (W - hw) / 2, y: H - hh - bottomGap };
     const lineW = Math.min(420, Math.max(190, (W - hw) / 2 - G - 24));
@@ -270,6 +279,8 @@ function shcFold(cx, cy, dx, dy, s) {
     drawPeel(isWow ? wow : calm, shcSpan(p, B.peel[0], B.peel[1]), punch);
     head.y = savedY;
     head.x = savedX;
+    const mobileByline = root.querySelector(".shc-byline");
+    if (mobileByline) mobileByline.style.opacity = compact.matches ? String(1 - ni) : "";
     const lineEl = lineRef.current;
     if (lineEl) {
       const lo = 1 - shcSpan(p, B.stuffDown[1], B.peel[0] + 0.06);
@@ -278,7 +289,7 @@ function shcFold(cx, cy, dx, dy, s) {
     }
     const ti = shcEaseOut(shcSpan(p, B.titleIn[0], B.titleIn[1]));
     title.style.opacity = String(ti);
-    root.classList.toggle("show-transformation", p > B.titleIn[0]);
+    root.classList.toggle("show-transformation", !compact.matches && p > B.titleIn[0]);
     title.style.transform = "translate3d(0," + ((1 - ti) * 40).toFixed(1) + "px,0)";
     raf = requestAnimationFrame(frame);
   };
@@ -287,6 +298,11 @@ function shcFold(cx, cy, dx, dy, s) {
     onScroll();
   });
   ro.observe(stage);
+  compact.addEventListener("change", () => {
+    layout();
+    onScroll();
+    if (!raf) raf = requestAnimationFrame(frame);
+  });
   calm.onload = () => layout();
   layout();
   window.addEventListener("scroll", onScroll, { passive: true });
