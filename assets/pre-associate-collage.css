@@ -51,3 +51,26 @@
 .shc-byline{font-weight:800;font-size:clamp(20px,2.2vw,30px)}
 /* Keep each sprite within its face-relative animation dimensions. */
 .shc-stuff .shc-img{width:100%;height:auto;max-width:100%}
+
+/* Mobile keeps the animated canvas; comparison cards follow in document flow. */
+@media(max-width:800px){
+ .shc-root{min-height:0;overflow:clip}
+ .shc-stage{height:100svh;min-height:560px;max-height:820px}
+ .shc-nav{height:64px}
+ .shc-cta{min-height:44px}
+ .shc-name{line-height:1.05;letter-spacing:-.03em;white-space:nowrap}
+ .shc-byline{font-size:20px}
+ .shc-line{font-size:14px;line-height:1.45;max-width:none!important}
+ .shc-hint{left:0;right:0;bottom:10px;text-align:center;font-size:10px}
+ .shc-mobile-transformation{position:relative;inset:auto;visibility:visible;opacity:1;pointer-events:auto;background:#eaf0d5;padding:36px 16px 44px;gap:20px}
+ .shc-mobile-transformation .shc-title{font-size:clamp(25px,5vw,34px)!important;line-height:1.15;opacity:1!important;transform:none!important}
+ .transformation{grid-template-columns:1fr;gap:20px;max-width:520px}
+ .state-card>img{height:auto;max-height:150px}
+ .state-card h3{font-size:20px;padding:12px}
+ .state-card ol{padding:18px 16px;gap:16px}
+ .state-card li{display:flex;gap:12px;font-size:14px;line-height:1.5}
+ .state-card li:before{width:28px;height:28px;flex-basis:28px;margin:2px 0 0;font-size:12px}
+ .state-card strong{font-size:15px}
+ .state-card li span{min-height:0}
+ .transformation-note{font-size:13px;max-width:420px}
+}
