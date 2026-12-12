@@ -74,3 +74,6 @@
  .state-card li span{min-height:0}
  .transformation-note{font-size:13px;max-width:420px}
 }
+
+/* Pre Associate Practitioner heading colour. */
+.shc-name { color: #8B5310; }
