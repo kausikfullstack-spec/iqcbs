@@ -64,7 +64,7 @@ function shcFold(cx, cy, dx, dy, s) {
     return im;
   };
   const calm = load(assets + "face-calm.webp");
-  const wow = load(assets + "face-wow.webp");
+  const wow = load(assets + "face-wow.png");
   const ready = (im) => im.complete && im.naturalWidth > 0;
   let W = 0, H = 0, dpr = 1, G = 24;
   let head = { x: 0, y: 0, w: 0, h: 0 };

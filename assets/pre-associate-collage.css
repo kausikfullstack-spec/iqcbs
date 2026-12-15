@@ -82,3 +82,9 @@ h2 { text-shadow: 0 0.06em 0.14em #BA751432; }
   text-shadow: 0 0.035em 0 #BA751466, 0 0.08em 0.16em #BA75144D;
 }
 .shc-root :is(.shc-name, .shc-byline, .shc-line, .shc-line b, .shc-hint) { color: #35551D; }
+
+.shc-title span { display: inline; }
+.shc-sec .shc-title, .shc-mobile-transformation .shc-title {
+  white-space: nowrap;
+  font-size: min(4.8vw, 43px) !important;
+}
