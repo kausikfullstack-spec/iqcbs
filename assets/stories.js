@@ -6,14 +6,35 @@
   let active = 0;
   let playing = false;
   let previousOffset;
+  const sound = section.querySelector('.stories-sound');
+  let mutedByChoice = false;
 
-  function playCurrent() {
+  async function playCurrent() {
     const video = videos[active];
-    video.muted = true;
-    video.play().catch(error => {
-      if (error.name !== 'AbortError') console.warn('Testimonial playback failed', error);
-    });
+    video.muted = mutedByChoice;
+    try {
+      await video.play();
+    } catch (error) {
+      if (!playing || video !== videos[active] || error.name === 'AbortError') return;
+      if (error.name !== 'NotAllowedError') {
+        console.warn('Testimonial playback failed', error);
+        return;
+      }
+      video.muted = true;
+      video.play().catch(() => {
+        if (playing && video === videos[active]) sound.textContent = 'Play video';
+      });
+    }
+    sound.hidden = false;
+    sound.textContent = video.muted ? 'Enable sound' : 'Mute';
   }
+
+  sound.addEventListener('click', () => {
+    const video = videos[active];
+    mutedByChoice = !video.paused && !video.muted;
+    playing = true;
+    playCurrent();
+  });
 
   function updateVisibility() {
     const rect = section.getBoundingClientRect();
@@ -26,7 +47,10 @@
     if (playing === shouldPlay) return;
     playing = shouldPlay;
     if (playing) playCurrent();
-    else videos[active].pause();
+    else {
+      videos[active].pause();
+      sound.hidden = true;
+    }
   }
 
   videos.forEach((video, index) => {
