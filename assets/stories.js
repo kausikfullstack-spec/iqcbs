@@ -7,7 +7,15 @@
   let playing = false;
   let previousOffset;
   const sound = section.querySelector('.stories-sound');
+  const soundLabel = sound.querySelector('span');
   let mutedByChoice = false;
+
+  function updateSound() {
+    const video = videos[active];
+    const audible = !video.muted && !video.paused;
+    sound.classList.toggle('is-audible', audible);
+    soundLabel.textContent = video.paused ? 'Play video' : audible ? 'Mute' : 'Enable sound';
+  }
 
   async function playCurrent() {
     const video = videos[active];
@@ -21,12 +29,10 @@
         return;
       }
       video.muted = true;
-      video.play().catch(() => {
-        if (playing && video === videos[active]) sound.textContent = 'Play video';
-      });
+      video.play().catch(updateSound);
     }
     sound.hidden = false;
-    sound.textContent = video.muted ? 'Enable sound' : 'Mute';
+    updateSound();
   }
 
   sound.addEventListener('click', () => {
@@ -54,6 +60,8 @@
   }
 
   videos.forEach((video, index) => {
+    video.addEventListener('volumechange', updateSound);
+    video.addEventListener('playing', updateSound);
     video.addEventListener('timeupdate', () => {
       if (video.duration) meters[index].style.setProperty('--progress', video.currentTime / video.duration);
     });

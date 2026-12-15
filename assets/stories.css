@@ -49,3 +49,8 @@ section.stories {
   font: inherit;
   cursor: pointer;
 }
+.stories-note { align-items: center }
+.stories-sound:not([hidden]) { display: inline-flex; align-items: center; gap: 7px }
+.stories-sound:not(.is-audible) .sound-waves,
+.stories-sound.is-audible .sound-cross { display: none }
+.stories-sound:hover { background: #ffda901a }
