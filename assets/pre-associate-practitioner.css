@@ -60,3 +60,19 @@
 }
 .registration-fields input:focus { outline: 2px solid var(--green); outline-offset: 2px; }
 .workshop-registration button { border: 0; font-family: inherit; cursor: pointer; }
+.registration-success {
+  padding: 18px 20px;
+  border: 1px solid #80a775;
+  border-left: 5px solid #356329;
+  border-radius: 10px;
+  background: #eff9e9;
+  color: #193f23;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.registration-success strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 20px;
+  line-height: 1.3;
+}

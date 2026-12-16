@@ -133,7 +133,8 @@
       fallback.hidden = true;
       form.querySelector(".registration-fields").style.display = "none";
       button.style.display = 'none';
-      status.textContent = 'Registration details submitted. If you haven’t paid yet, use the QR code to complete payment.';
+      status.classList.add('registration-success');
+      status.innerHTML = '<strong>Registration details submitted.</strong> If you haven’t paid yet, use the QR code to complete payment.';
     } catch (error) {
       console.warn('Workshop registration', error);
       button.disabled = false;
