@@ -64,66 +64,85 @@
   </div>
   <button class="button" type="submit">Submit registration <span aria-hidden="true">↗</span></button>
   <div role="status" aria-live="polite"></div>
-  <div hidden data-fallback><a class="text-link" data-whatsapp href="https://wa.me/919831932907" target="_blank" rel="noopener noreferrer">Review and send details on WhatsApp ↗</a></div>
+  <div data-fallback style="margin-top:16px">
+    <small>Or open a draft and press Send in your app</small>
+    <div style="display:flex;flex-wrap:wrap;gap:8px 20px">
+      <a class="text-link" data-whatsapp href="https://wa.me/919831932907" target="_blank" rel="noopener noreferrer">Register via WhatsApp ↗</a>
+      <a class="text-link" data-email href="mailto:mediarecyclebin@gmail.com">Register via email ↗</a>
+    </div>
+  </div>
 </form>
 <script>
 (() => {
   const form = document.querySelector('.workshop-registration');
   const button = form.querySelector('button');
   const status = form.querySelector('[role="status"]');
-  const whatsapp = form.querySelector('[data-whatsapp]');
-  whatsapp.addEventListener('click', event => {
+  form.querySelector('[data-fallback]').addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link) return;
     if (!form.reportValidity()) {
       event.preventDefault();
       return;
     }
     const fields = new FormData(form);
     const message = [
-      'Please check my registration for Pre Associate Practitioner, 29–30 December 2026.',
+      'Please register me for Pre Associate Practitioner, 29–30 December 2026.',
       'Name: ' + fields.get('name'),
       'Phone: ' + fields.get('phone'),
       'Profession: ' + fields.get('profession'),
       'Location: ' + fields.get('location')
     ].join('\n');
-    whatsapp.href = 'https://wa.me/919831932907?text=' + encodeURIComponent(message);
+    link.href = link.hasAttribute('data-email')
+      ? 'mailto:mediarecyclebin@gmail.com?subject=' + encodeURIComponent(fields.get('_subject')) + '&body=' + encodeURIComponent(message)
+      : 'https://wa.me/919831932907?text=' + encodeURIComponent(message);
   });
 
-  const endpoint = new URL(form.action);
-  endpoint.pathname = '/ajax' + endpoint.pathname;
+  const endpoint = ['localhost', '127.0.0.1'].includes(location.hostname) && location.port === '5500'
+    ? form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/')
+    : '/api/workshop-registration';
+  const fallback = form.querySelector('[data-fallback]');
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (button.disabled) return;
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15000);
+    const timer = setTimeout(() => controller.abort(), 105000);
+    const slow = setTimeout(() => {
+      status.textContent = 'Still waiting for confirmation. You can also check with the team on WhatsApp.';
+    }, 8000);
     button.disabled = true;
-    form.querySelector('[data-fallback]').hidden = true;
     status.textContent = 'Sending your registration…';
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
-        headers: { Accept: 'application/json' },
-        body: new FormData(form),
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
         signal: controller.signal
       });
-      if (!response.ok) throw new Error('FormSubmit HTTP ' + response.status);
+      if (response.status === 400) {
+        status.textContent = 'Check your phone number and other details, then try again.';
+        button.disabled = false;
+        return;
+      }
+      if (!response.ok) throw new Error('Registration HTTP ' + response.status);
       const result = await response.json();
       if (result.success !== true && result.success !== 'true') {
         throw new Error(result.message || 'Submission was not confirmed');
       }
+      fallback.hidden = true;
       form.querySelector(".registration-fields").style.display = "none";
       button.style.display = 'none';
       status.textContent = 'Registration details submitted. If you haven’t paid yet, use the QR code to complete payment.';
     } catch (error) {
       console.warn('Workshop registration', error);
       button.disabled = false;
-      form.querySelector('[data-fallback]').hidden = false;
       status.textContent = controller.signal.aborted
-        ? 'The request timed out. Use WhatsApp below to check your registration.'
+        ? 'The request timed out. Use WhatsApp or email below to check your registration.'
         : 'We couldn’t confirm your registration. Please send your details via WhatsApp below or try again.';
     } finally {
       clearTimeout(timer);
+      clearTimeout(slow);
     }
   });
 })();
