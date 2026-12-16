@@ -35,3 +35,28 @@
  
  .button{gap:18px;padding:14px 20px}
 }
+
+.workshop-registration { margin-top: 24px; scroll-margin-top: clamp(0px, 100vh - 540px, 480px); }
+.workshop-registration h3 { margin-bottom: 14px; font-size: 26px; }
+.registration-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 14px 18px;
+  margin-bottom: 20px;
+}
+.registration-fields label { font-size: 15px; font-weight: 700; }
+.registration-fields input {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 10px 12px;
+  border: 1px solid #917545;
+  border-radius: 6px;
+  background: #fffaf1;
+  color: var(--dark);
+  font-family: inherit;
+  font-size: 16px;
+  min-height: 46px;
+}
+.registration-fields input:focus { outline: 2px solid var(--green); outline-offset: 2px; }
+.workshop-registration button { border: 0; font-family: inherit; cursor: pointer; }
